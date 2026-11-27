@@ -280,6 +280,19 @@ async function payout(id,b){
 }
 
 
+/** Driver's own payout wallet: what can still be withdrawn + the history of payout requests. */
+async function payouts(id){
+ const p=await db.query('SELECT total_earnings FROM driver_profiles WHERE user_id=?',[id]);
+ if(!p.length)throw ApiError.notFound('Driver not found.');
+ const sums=await db.query(`SELECT status,COALESCE(SUM(amount),0) total FROM payout_requests WHERE driver_id=? GROUP BY status`,[id]);
+ const by={}; sums.forEach(r=>{by[r.status]=Number(r.total||0);});
+ const totalEarnings=Number(p[0].total_earnings||0);
+ const committed=(by.pending||0)+(by.approved||0)+(by.paid||0);
+ const rows=await db.query('SELECT id,amount,method,status,admin_note,account_details,created_at,processed_at FROM payout_requests WHERE driver_id=? ORDER BY id DESC LIMIT 50',[id]);
+ const requests=rows.map(r=>{let d={};try{d=typeof r.account_details==='string'?JSON.parse(r.account_details):(r.account_details||{});}catch(_){d={};}return {id:r.id,amount:Number(r.amount),method:r.method,status:r.status,adminNote:r.admin_note||null,account:d.phone||d.account||null,createdAt:r.created_at,processedAt:r.processed_at||null};});
+ return {totalEarnings,available:Math.max(0,Math.round((totalEarnings-committed)*100)/100),pending:(by.pending||0)+(by.approved||0),paidOut:by.paid||0,requests};
+}
+
 async function ensureChangeRequestsTable() {
   try {
     await db.query(`CREATE TABLE IF NOT EXISTS driver_change_requests (
@@ -482,5 +495,5 @@ async function bootstrapSession({ driverId, email, code }) {
   };
 }
 
-module.exports={register,profile,documents,setOnline,location,earnings,payout,applicationStatus,reviews,requestProfileChange,requestDocumentUpdate,requestVehicleChange,listChangeRequests,updateProfilePhoto,removeProfilePhoto,bootstrapSession};
+module.exports={register,profile,documents,setOnline,location,earnings,payout,payouts,applicationStatus,reviews,requestProfileChange,requestDocumentUpdate,requestVehicleChange,listChangeRequests,updateProfilePhoto,removeProfilePhoto,bootstrapSession};
 

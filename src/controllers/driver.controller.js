@@ -10,6 +10,7 @@ exports.online=asyncHandler(async(req,res)=>{
 });
 exports.location=asyncHandler(async(req,res)=>ok(res,await s.location(req.user.sub,req.body)));
 exports.earnings=asyncHandler(async(req,res)=>ok(res,await s.earnings(req.user.sub,req.query.from,req.query.to)));
+exports.payouts=asyncHandler(async(req,res)=>ok(res,await s.payouts(req.user.sub)));
 exports.payout=asyncHandler(async(req,res)=>ok(res,await s.payout(req.user.sub,req.body),'Payout requested',201));
 exports.requests=asyncHandler(async(req,res)=>{
  const f=await finance.getStatus(req.user.sub);
