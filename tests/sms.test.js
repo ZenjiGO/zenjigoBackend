@@ -8,14 +8,14 @@ function load(briq) {
       apiKey: 'test-key',
       appId: '',
       baseUrl: 'https://karibu.briq.tz',
-      senderId: 'SOSHO',
+      senderId: 'ZenjiGO',
       ...briq
     }
   });
   return fresh('services/sms.service.js');
 }
 
-test('sendSms posts an instant message with sender SOSHO', async () => {
+test('sendSms posts an instant message with sender ZenjiGO', async () => {
   const sms = load();
   const calls = [];
   const original = global.fetch;
@@ -30,11 +30,11 @@ test('sendSms posts an instant message with sender SOSHO', async () => {
   try {
     const result = await sms.sendSms({ to: '0712345678', content: 'Hello from ZenjiGO' });
     assert.equal(result.jobId, 'job-1');
-    assert.equal(result.senderId, 'SOSHO');
+    assert.equal(result.senderId, 'ZenjiGO');
     assert.deepEqual(result.recipients, ['255712345678']);
     assert.equal(calls[0].url, 'https://karibu.briq.tz/v1/message/send-instant');
     assert.equal(calls[0].opts.headers['X-API-Key'], 'test-key');
-    assert.equal(JSON.parse(calls[0].opts.body).sender_id, 'SOSHO');
+    assert.equal(JSON.parse(calls[0].opts.body).sender_id, 'ZenjiGO');
   } finally {
     global.fetch = original;
   }

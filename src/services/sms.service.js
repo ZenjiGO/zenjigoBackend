@@ -88,7 +88,7 @@ async function sendSms({ to, content, senderId, category = 'system', template, u
   const recipients = [...new Set((Array.isArray(to) ? to : [to]).map(toBriqNumber).filter(Boolean))];
   if (!recipients.length) throw ApiError.badRequest('A valid phone number is required.');
 
-  const sender = String(senderId || config.briq.senderId || 'SOSHO').trim();
+  const sender = String(senderId || config.briq.senderId || 'ZenjiGO').trim();
   if (!sender) throw ApiError.badRequest('SMS sender name is not configured.');
 
   const headers = { 'Content-Type': 'application/json', 'X-API-Key': apiKey };

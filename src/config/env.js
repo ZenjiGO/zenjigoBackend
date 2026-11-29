@@ -44,7 +44,7 @@ module.exports = {
     apiKey: process.env.BRIQ_API_KEY || '',
     appId: process.env.BRIQ_APP_ID || '',
     baseUrl: String(process.env.BRIQ_BASE_URL || 'https://karibu.briq.tz').replace(/\/$/, ''),
-    senderId: process.env.BRIQ_SENDER_ID || 'SOSHO'
+    senderId: process.env.BRIQ_SENDER_ID || 'ZenjiGO'
   },
   sms: {
     // Transactional ride/account SMS. Per-event switches live in app_settings.sms_events (Admin > SMS Center).

@@ -1,6 +1,6 @@
 /**
  * OTP delivery and verification (single source of truth for every code in the platform).
- * Channels: SMS (Briq Karibu) and email (SMTP). Targets are normalised so the same
+ * Channels: SMS (Briq Karibu, sender ZenjiGO) and email (SMTP). Targets are normalised so the same
  * number/address always maps to the same record (+255712345678 / lower-case email).
  */
 const crypto = require('crypto');
