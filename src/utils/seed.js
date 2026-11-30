@@ -10,7 +10,7 @@ const config=require('../config/env');
   const password=config.seedAdmin.password||'ChangeMe_StrongPassword_123!';
   const phone=config.seedAdmin.phone||'+255700000001';
 
-  if(password.includes('ChangeMe_') && config.nodeEnv==='production'){
+  if((password.includes('ChangeMe_') || password.includes('CHANGE_ME')) && config.nodeEnv==='production'){
     throw new Error('Set a real SEED_ADMIN_PASSWORD before running the production seed.');
   }
 

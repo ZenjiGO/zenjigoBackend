@@ -1,23 +1,24 @@
 # Production-style stack. Secrets come from the host environment / an untracked .env file,
 # never from the image. Copy .env.example -> .env and fill it in on the server.
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:16
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_NAME:-zenjigo}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
-    # No published port: the API reaches MySQL over the private compose network only.
+      POSTGRES_DB: ${DB_NAME:-zenjigo}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    # No published port: the API reaches Postgres over the private compose network only.
     expose:
-      - "3306"
+      - "5432"
     volumes:
-      - zenjigo_mysql:/var/lib/mysql
+      - zenjigo_postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 30
-      start_period: 20s
+      start_period: 10s
 
   api:
     build: .
@@ -26,20 +27,18 @@ services:
       - .env
     environment:
       NODE_ENV: production
+      PORT: "5000"
       # Inside the compose network the DB host is the SERVICE NAME, never localhost.
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_USER: ${DB_USER:-root}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: postgres
       DB_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
       DB_NAME: ${DB_NAME:-zenjigo}
     ports:
       - "5000:5000"
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
-    volumes:
-      # Mount the Firebase key at runtime instead of baking it into the image.
-      - ./secrets/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
 
 volumes:
-  zenjigo_mysql:
+  zenjigo_postgres:

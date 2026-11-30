@@ -33,7 +33,7 @@
     if (!v) return null;
     if (v instanceof Date) return v;
     let s = String(v);
-    // MySQL DATETIME strings are stored in UTC.
+    // Database timestamps are stored in UTC.
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00Z');
     if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)) s = s.replace(' ', 'T') + 'Z';
     const d = new Date(s);

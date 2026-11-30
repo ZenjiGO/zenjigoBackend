@@ -67,7 +67,7 @@ function defaultFareConfig() {
   };
 }
 
-/** Load live fare settings from MySQL app_settings (admin-editable). */
+/** Load live fare settings from app_settings (admin-editable). */
 async function getFareConfig() {
   try {
     const rows = await db.query(

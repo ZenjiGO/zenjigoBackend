@@ -1,18 +1,18 @@
 # ZenjiGO Backend
 
-Production-oriented Node.js + Express + MySQL backend for the ZenjiGO **Rider**, **Driver**, and **Admin** applications.
+Production-oriented Node.js + Express + PostgreSQL backend for the ZenjiGO **Rider**, **Driver**, and **Admin** applications.
 
 ## Stack
 - Node.js 20+
 - Express 5
-- MySQL 8+
+- PostgreSQL 16+
 - JWT access/refresh tokens
 - Email OTP via SMTP for rider, driver and admin verification
 - Cloudinary for images/documents
 - Firebase Admin / FCM for push notifications
 - Socket.IO for live driver location and chat
 - Helmet, CORS, rate limiting, validation, compression
-- Transactional MySQL operations for ride assignment and wallet accounting
+- Transactional PostgreSQL operations for ride assignment and wallet accounting
 
 ## 1. Configure
 Edit `.env`. The supplied values are examples only.
@@ -20,11 +20,13 @@ Edit `.env`. The supplied values are examples only.
 Required database defaults:
 ```text
 DB_HOST=localhost
-DB_PORT=3306
+DB_PORT=5432
 DB_NAME=zenjigo
-DB_USER=root
+DB_USER=postgres
 DB_PASSWORD=
 ```
+
+Create the empty database before migrating (`CREATE DATABASE zenjigo`). Docker Compose does this for the server stack.
 
 You must replace the Twilio, Cloudinary, Firebase and JWT example values with your real credentials before production.
 
@@ -37,7 +39,7 @@ npm install
 ```bash
 npm run migrate
 ```
-The migration creates `zenjigo` if it does not exist and creates all application tables. Existing data is not deleted by the migration.
+The migration creates all application tables in the database named by `DB_NAME`. Existing data is not deleted by the migration.
 
 ## 4. Create the first admin
 ```bash
@@ -150,7 +152,7 @@ Do not treat the manual completion endpoint as a production payment webhook. Whe
 ## Production checklist
 - Set `NODE_ENV=production`.
 - Replace all example secrets.
-- Use a dedicated MySQL user instead of root.
+- Use a dedicated Postgres role instead of a superuser.
 - Put the API behind HTTPS/reverse proxy.
 - Restrict `CORS_ORIGINS` to actual app/web origins.
 - Use a real Firebase service account.
@@ -158,7 +160,7 @@ Do not treat the manual completion endpoint as a production payment webhook. Whe
 - Configure Cloudinary.
 - Configure your actual payment gateway webhook before accepting real wallet money.
 - Use a process manager/container orchestration.
-- Enable MySQL backups and monitoring.
+- Enable Postgres backups and monitoring.
 - Rotate JWT/credential secrets periodically.
 - Never commit `.env` or Firebase service-account JSON.
 

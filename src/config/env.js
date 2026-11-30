@@ -1,20 +1,27 @@
 require('dotenv').config();
 
-const requiredInProduction = [
-  'JWT_ACCESS_SECRET','JWT_REFRESH_SECRET',
-  'SMTP_HOST','SMTP_USER','SMTP_PASSWORD','SMTP_FROM',
-  'BRIQ_API_KEY',
-  'CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET'
+function isConfigured(name) {
+  const value = process.env[name];
+  return Boolean(value) && !String(value).includes('CHANGE_ME');
+}
+
+const requiredInProduction = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET', 'BRIQ_API_KEY'];
+const optionalInProduction = [
+  'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM',
+  'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'
 ];
 
 if (process.env.NODE_ENV === 'production') {
-  if (/dev-(access|refresh)-secret/.test(`${process.env.JWT_ACCESS_SECRET}${process.env.JWT_REFRESH_SECRET}`) || String(process.env.JWT_ACCESS_SECRET || '').length < 32) {
+  if (/dev-(access|refresh)-secret/.test(`${process.env.JWT_ACCESS_SECRET}${process.env.JWT_REFRESH_SECRET}`) || String(process.env.JWT_ACCESS_SECRET || '').length < 32 || !isConfigured('JWT_ACCESS_SECRET') || !isConfigured('JWT_REFRESH_SECRET')) {
     throw new Error('JWT secrets must be set to long random values (>=32 chars) in production.');
   }
-  const missing = requiredInProduction.filter((k) => !process.env[k] || process.env[k].includes('CHANGE_ME'));
-  const firebaseConfigured = (process.env.FIREBASE_SERVICE_ACCOUNT_PATH && require('fs').existsSync(require('path').resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH))) || (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY);
-  if (!firebaseConfigured) missing.push('FIREBASE_SERVICE_ACCOUNT_PATH or FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY');
+  const missing = requiredInProduction.filter((name) => !isConfigured(name));
   if (missing.length) throw new Error(`Missing production environment variables: ${missing.join(', ')}`);
+  const firebaseConfigured = (isConfigured('FIREBASE_SERVICE_ACCOUNT_PATH') && require('fs').existsSync(require('path').resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH)))
+    || (isConfigured('FIREBASE_PROJECT_ID') && isConfigured('FIREBASE_CLIENT_EMAIL') && isConfigured('FIREBASE_PRIVATE_KEY'));
+  const inactive = optionalInProduction.filter((name) => !isConfigured(name));
+  if (!firebaseConfigured) inactive.push('FIREBASE');
+  if (inactive.length) console.warn(`[env] not configured, those features stay off: ${inactive.join(', ')}`);
 }
 
 const csv = (v, fallback='') => (v || fallback).split(',').map(s => s.trim()).filter(Boolean);
@@ -26,9 +33,9 @@ module.exports = {
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   db: {
     host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
+    port: Number(process.env.DB_PORT || 5432),
     name: process.env.DB_NAME || 'zenjigo',
-    user: process.env.DB_USER || 'root',
+    user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
     connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 20)
   },
