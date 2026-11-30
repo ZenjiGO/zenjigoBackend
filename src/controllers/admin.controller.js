@@ -1301,7 +1301,7 @@ async function ensureChangeRequests() {
   await addColumnIfMissing('driver_change_requests', 'reviewed_at', 'DATETIME NULL');
 }
 
-// Portable across MySQL and MariaDB (no "ADD COLUMN IF NOT EXISTS").
+// Adds the review columns when an older database is missing them.
 async function addColumnIfMissing(table, column, ddl) {
   try {
     const r = await db.query(

@@ -3,22 +3,26 @@ const fs = require('fs');
 const path = require('path');
 const config = require('./env');
 
+function usable(value) {
+  const text = String(value || '').trim();
+  return Boolean(text) && !text.includes('CHANGE_ME');
+}
+
 let app = null;
 function getFirebase() {
   if (app) return app;
   let credential;
-  if (config.firebase.serviceAccountPath && fs.existsSync(config.firebase.serviceAccountPath)) {
+  if (usable(config.firebase.serviceAccountPath) && fs.existsSync(config.firebase.serviceAccountPath)) {
     credential = admin.credential.cert(require(path.resolve(config.firebase.serviceAccountPath)));
-  } else if (config.firebase.projectId && config.firebase.clientEmail && config.firebase.privateKey) {
+  } else if (usable(config.firebase.projectId) && usable(config.firebase.clientEmail) && usable(config.firebase.privateKey)) {
     credential = admin.credential.cert({
       projectId: config.firebase.projectId,
       clientEmail: config.firebase.clientEmail,
       privateKey: config.firebase.privateKey
     });
-  } else if (config.nodeEnv !== 'production') {
-    return null;
   } else {
-    throw new Error('Firebase credentials are not configured.');
+    console.warn('[FCM] Firebase Admin is not configured; push stays off.');
+    return null;
   }
   app = admin.initializeApp({ credential });
   return app;

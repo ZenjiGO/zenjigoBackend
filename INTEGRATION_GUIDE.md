@@ -74,4 +74,4 @@ Driver registration accepts:
 - `driverPhoto`
 
 ## Important
-Never put Twilio auth tokens, Cloudinary API secrets, Firebase private keys, JWT secrets or MySQL credentials inside the Flutter app. They belong only on the server.
+Never put Twilio auth tokens, Cloudinary API secrets, Firebase private keys, JWT secrets or database credentials inside the Flutter app. They belong only on the server.

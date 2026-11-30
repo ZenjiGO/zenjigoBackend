@@ -13,6 +13,9 @@ logs
 *.log
 tmp
 .DS_Store
+._*
+**/.DS_Store
+**/._*
 .vscode
 .idea
 coverage
