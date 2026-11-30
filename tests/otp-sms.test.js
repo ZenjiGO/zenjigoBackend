@@ -29,7 +29,9 @@ test('SMS OTP is sent to the phone and stored as channel sms', async () => {
   assert.equal(result.sid, 'job-9');
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, '+255712345678');
-  assert.match(sent[0].content, /ZenjiGO verification code: \d{6}/);
+  assert.match(sent[0].content, /^Your ZenjiGO verification code: \d{6}\. Valid for 10 minutes\. Do not share this code\.$/);
+  assert.doesNotMatch(sent[0].content, /<#>/);
+  assert.doesNotMatch(sent[0].content, /@\S+/);
   const insert = db.calls.find((call) => call.sql.includes('INSERT INTO otp_verifications'));
   assert.equal(insert.params[0], '+255712345678');
   assert.equal(insert.params[1], 'sms');

@@ -61,22 +61,18 @@ test('rejects a missing location', async () => {
   await assert.rejects(radar.demandZones({ lat: undefined, lng: undefined }), (e) => e.statusCode === 400);
 });
 
-test('otp: the Android hash is in the SMS together with the WebOTP line, per app', () => {
+test('otp SMS stays a single sentence even when autofill env vars are set', async () => {
   process.env.OTP_ANDROID_APP_HASH_RIDER = 'G/QxhA2iBzY';
-  process.env.OTP_ANDROID_APP_HASH_DRIVER = 'vRpfu8+FvhZ';
-  process.env.OTP_WEBOTP_DOMAIN = 'zenjigo.online';
-  stub('config/env.js', { nodeEnv: 'test', appName: 'ZenjiGO', security: {}, smtp: {} });
-  stub('services/sms.service.js', { sendSms: async () => ({}) });
+  process.env.OTP_WEBOTP_DOMAIN = 'true';
+  const sent = [];
+  stub('config/env.js', { nodeEnv: 'test', appName: 'ZenjiGO', security: { otpResendSeconds: 0 }, smtp: {} });
+  stub('config/db.js', { query: async () => [] });
+  stub('services/sms.service.js', {
+    sendSms: async (input) => { sent.push(input); return { jobId: 'job-1' }; }
+  });
   const otp = fresh('services/otp.service.js');
-  const rider = otp.autofillParts('123456', 'rider');
-  assert.equal(rider.prefix, '<#> ');
-  assert.match(rider.suffix, /G\/QxhA2iBzY/);
-  assert.doesNotMatch(rider.suffix, /vRpfu8/);
-  assert.match(rider.suffix, /@zenjigo\.online #123456$/); // WebOTP line must be last
-  assert.match(otp.autofillParts('1', 'driver').suffix, /vRpfu8\+FvhZ/);
-  assert.deepEqual(otp.autofillParts('1', 'admin'), { prefix: '', suffix: '' });
-  delete process.env.OTP_ANDROID_APP_HASH_RIDER; delete process.env.OTP_ANDROID_APP_HASH_DRIVER;
-  process.env.OTP_ANDROID_APP_HASH = 'G/QxhA2iBzY,vRpfu8+FvhZ,bad';
-  assert.deepEqual(otp.androidHashesFor('rider'), ['G/QxhA2iBzY', 'vRpfu8+FvhZ']);
-  delete process.env.OTP_ANDROID_APP_HASH; delete process.env.OTP_WEBOTP_DOMAIN;
+  await otp.send({ target: '0712345678', purpose: 'login', channel: 'sms', role: 'rider' });
+  assert.match(sent[0].content, /^Your ZenjiGO verification code: \d{6}\. Valid for 10 minutes\. Do not share this code\.$/);
+  delete process.env.OTP_ANDROID_APP_HASH_RIDER;
+  delete process.env.OTP_WEBOTP_DOMAIN;
 });

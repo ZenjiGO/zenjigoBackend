@@ -157,13 +157,7 @@ function chooseCode() {
   return (config.nodeEnv !== 'production' && process.env.OTP_DEV_FIXED_CODE) ? String(process.env.OTP_DEV_FIXED_CODE) : generateCode();
 }
 
-function roleFromPurpose(purpose) {
-  if (purpose === 'admin_login') return 'admin';
-  if (String(purpose || '').startsWith('driver_')) return 'driver';
-  return 'rider';
-}
-
-async function sendBySms({ target, purpose, userId, role }) {
+async function sendBySms({ target, purpose, userId }) {
   const phone = normalizePhone(target);
   if (!isValidPhone(phone)) {
     throw ApiError.badRequest('A valid phone number is required for SMS OTP.');
@@ -172,8 +166,7 @@ async function sendBySms({ target, purpose, userId, role }) {
   const code = chooseCode();
   const codeHash = hashCode(code);
   const appName = config.appName || 'ZenjiGO';
-  const fill = autofillParts(code, role || roleFromPurpose(purpose));
-  const text = `${fill.prefix}${appName} verification code: ${code}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this code.${fill.suffix}`;
+  const text = `Your ${appName} verification code: ${code}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this code.`;
   let messageId;
   const smsConfigured = Boolean(String(config.briq?.apiKey || '').trim());
   if (!smsConfigured && config.nodeEnv !== 'production' && process.env.OTP_ALLOW_CONSOLE === 'true') {
@@ -215,7 +208,7 @@ async function send({ target, purpose = 'login', channel, userId, role }) {
   const code = (config.nodeEnv !== 'production' && process.env.OTP_DEV_FIXED_CODE) ? String(process.env.OTP_DEV_FIXED_CODE) : generateCode();
   const codeHash = hashCode(code);
   const appName = config.appName || 'ZenjiGO';
-  const text = `${appName} verification code: ${code}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this code.`;
+  const text = `Your ${appName} verification code: ${code}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this code.`;
   let messageId = null;
   const { host, port, user, password, from } = config.smtp;
   if (!host || !user || !password || !from) {
